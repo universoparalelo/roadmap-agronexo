@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roadmap UTN — Agricultura de Precisión</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#e8b84b; --gold-dim:#9a7828; --teal:#2dd4bf; --coral:#f87171;
+  --purple:#a78bfa; --amber:#fbbf24; --blue:#60a5fa; --green:#4ade80;
+  --text:#ddd8c8; --muted:#6b7a8d; --sky:#080d1a;
+  --card:rgba(12,20,40,0.93);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--sky);color:var(--text);min-height:100vh}
+
+/* ─── STARS ─── */
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.st{position:absolute;background:#fff;border-radius:50%;animation:tw var(--d,3s) ease-in-out infinite var(--dl,0s)}
+@keyframes tw{0%,100%{opacity:.12}50%{opacity:.65}}
+
+/* ─── LOGIN OVERLAY ─── */
+#login-overlay{
+  position:fixed;inset:0;z-index:100;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(5,9,18,0.97);
+  backdrop-filter:blur(6px);
+}
+.login-box{
+  background:var(--card);border:1px solid rgba(232,184,75,.25);
+  border-radius:16px;padding:2.5rem 2rem;
+  max-width:380px;width:90%;text-align:center;
+}
+.login-box h2{font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:.4rem}
+.login-box h2 em{color:var(--gold);font-style:normal}
+.login-box p{font-size:12px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-bottom:1.8rem}
+.member-btns{display:flex;flex-direction:column;gap:10px}
+.member-btn{
+  background:rgba(255,255,255,.04);border:1px solid rgba(232,184,75,.2);
+  border-radius:10px;padding:12px 16px;cursor:pointer;
+  display:flex;align-items:center;gap:12px;
+  font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);
+  transition:all .2s;text-align:left;
+}
+.member-btn:hover{background:rgba(232,184,75,.08);border-color:rgba(232,184,75,.4)}
+.member-avatar{
+  width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:500;flex-shrink:0;
+}
+.member-role{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;display:block;margin-top:1px}
+
+/* ─── HEADER ─── */
+.hdr{position:relative;z-index:2;text-align:center;padding:2rem 2rem .8rem}
+.hdr-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--gold);
+  letter-spacing:3px;text-transform:uppercase;border:1px solid var(--gold-dim);
+  padding:3px 12px;border-radius:20px;margin-bottom:.7rem;display:inline-block}
+.hdr h1{font-family:'Playfair Display',serif;font-size:clamp(1.3rem,3.5vw,2.2rem);
+  line-height:1.25;margin-bottom:.25rem}
+.hdr h1 em{color:var(--gold);font-style:normal}
+.hdr p{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace}
+
+/* ─── USER BADGE (top right) ─── */
+#user-badge{
+  position:fixed;top:14px;right:14px;z-index:50;
+  display:flex;align-items:center;gap:8px;
+  background:var(--card);border:1px solid rgba(232,184,75,.25);
+  border-radius:30px;padding:5px 12px 5px 6px;cursor:pointer;
+  font-size:12px;font-family:'IBM Plex Mono',monospace;
+  transition:border-color .2s;
+}
+#user-badge:hover{border-color:rgba(232,184,75,.5)}
+#user-badge .av{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+
+/* ─── PROGRESS ─── */
+.prog-wrap{max-width:540px;margin:.8rem auto;padding:0 1.5rem}
+.prog-labels{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;
+  font-size:11px;color:var(--muted);margin-bottom:5px}
+.prog-labels span:last-child{color:var(--gold)}
+.prog-track{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));
+  border-radius:2px;transition:width .7s ease}
+
+/* ─── STATS ─── */
+.stats{display:flex;justify-content:center;gap:1.8rem;padding:.6rem;flex-wrap:wrap}
+.stat-num{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--gold)}
+.stat-lbl{font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;
+  letter-spacing:1px;text-transform:uppercase}
+
+/* ─── LEGEND ─── */
+.legend{display:flex;justify-content:center;gap:1.2rem;padding:.4rem 2rem .8rem;
+  font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--muted);flex-wrap:wrap;
+  position:relative;z-index:1}
+.ldot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
+
+/* ─── MAIN LAYOUT ─── */
+.layout{
+  display:grid;grid-template-columns:68px 1fr;
+  max-width:800px;margin:1rem auto 5rem;padding:0 1rem;
+  position:relative;z-index:1;
+}
+
+/* ─── RAIL COL ─── */
+.rail-col{position:relative;display:flex;flex-direction:column;align-items:center}
+.rail-col::before,.rail-col::after{content:'';position:absolute;top:0;bottom:0;width:3px;background:rgba(58,48,32,.9)}
+.rail-col::before{left:21px}.rail-col::after{left:33px}
+.sleeper{position:absolute;height:3px;width:22px;left:16px;background:#5c3d1e;border-radius:1px}
+
+/* ─── TRAIN ─── */
+.train-wrap{position:sticky;top:70px;width:56px;z-index:10;pointer-events:none}
+.train-wrap svg{width:54px;height:auto;display:block;margin:0 auto;
+  filter:drop-shadow(0 2px 10px rgba(232,184,75,.35))}
+.puff{position:absolute;border-radius:50%;background:rgba(180,200,215,.2);
+  animation:pf 2.2s ease-out infinite;pointer-events:none}
+@keyframes pf{0%{transform:scale(.4) translateY(0);opacity:.5}100%{transform:scale(2.8) translateY(-36px) translateX(4px);opacity:0}}
+
+/* ─── CARDS COL ─── */
+.cards-col{display:flex;flex-direction:column;padding-left:10px}
+.row{display:flex;align-items:flex-start;min-height:44px}
+
+.node-wrap{display:flex;flex-direction:column;align-items:center;
+  width:0;margin-left:-38px;flex-shrink:0;z-index:3}
+.node-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--gold-dim);
+  background:var(--sky);display:flex;align-items:center;justify-content:center;
+  font-size:11px;transition:all .35s;flex-shrink:0;margin-top:11px}
+.node-dot.done{border-color:var(--green);background:rgba(74,222,128,.12);box-shadow:0 0 12px rgba(74,222,128,.3)}
+.node-dot.active{border-color:var(--gold);background:rgba(232,184,75,.14);
+  box-shadow:0 0 18px rgba(232,184,75,.45);animation:pls 1.8s ease-in-out infinite}
+@keyframes pls{0%,100%{box-shadow:0 0 12px rgba(232,184,75,.3)}50%{box-shadow:0 0 26px rgba(232,184,75,.6)}}
+
+/* ─── CARD ─── */
+.card{flex:1;margin:7px 0 7px 18px;background:var(--card);
+  border:1px solid rgba(232,184,75,.16);border-radius:10px;overflow:hidden;
+  transition:border-color .3s}
+.card.done{border-color:rgba(74,222,128,.2)}
+.card.active{border-color:rgba(232,184,75,.42);box-shadow:0 0 18px rgba(232,184,75,.06)}
+
+.card-hdr{display:flex;align-items:center;gap:9px;padding:9px 13px;
+  cursor:pointer;user-select:none}
+.card-hdr:hover{background:rgba(255,255,255,.03)}
+.card-icon{font-size:15px;flex-shrink:0;width:20px;text-align:center}
+.card-title{font-weight:500;font-size:13px;flex:1;line-height:1.3}
+.card-title small{display:block;font-size:9.5px;font-family:'IBM Plex Mono',monospace;
+  color:var(--muted);font-weight:400;margin-top:1px}
+.card-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.badge{font-family:'IBM Plex Mono',monospace;font-size:9px;padding:2px 7px;
+  border-radius:10px;white-space:nowrap;border:1px solid}
+.b-date{background:rgba(232,184,75,.09);color:var(--gold);border-color:rgba(232,184,75,.2)}
+.b-prog{background:rgba(74,222,128,.09);color:var(--green);border-color:rgba(74,222,128,.2)}
+.chevron{font-size:10px;color:var(--muted);transition:transform .25s;margin-left:2px}
+.chevron.open{transform:rotate(90deg)}
+
+/* ─── CARD BODY ─── */
+.card-body{display:none;border-top:1px solid rgba(255,255,255,.06)}
+.card-body.open{display:block}
+.hito-line{padding:6px 13px;font-size:10.5px;font-family:'IBM Plex Mono',monospace;
+  color:var(--gold);background:rgba(232,184,75,.05);border-bottom:1px solid rgba(255,255,255,.04)}
+.task-list{padding:4px 0}
+.task{display:flex;align-items:center;gap:9px;padding:6px 13px;cursor:pointer;transition:background .15s}
+.task:hover{background:rgba(255,255,255,.04)}
+.task.locked{cursor:default;opacity:.6}
+.task.locked:hover{background:transparent}
+.chk{width:15px;height:15px;border-radius:3px;border:1.5px solid var(--muted);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:9px;transition:all .2s}
+.chk.on{background:var(--green);border-color:var(--green);color:#052e16;font-weight:700}
+.task-info{flex:1}
+.task-name{font-size:12px;line-height:1.3;transition:color .2s}
+.task-name.done{color:var(--muted);text-decoration:line-through}
+.task-sub{font-size:9.5px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-top:1px}
+.task-hrs{font-size:9.5px;color:var(--muted);font-family:'IBM Plex Mono',monospace;flex-shrink:0}
+/* who-did-it tag */
+.who-tag{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:1px 6px;
+  border-radius:8px;flex-shrink:0;white-space:nowrap}
+
+.team-row{padding:5px 13px 8px;display:flex;flex-wrap:wrap;gap:4px;
+  border-top:1px solid rgba(255,255,255,.04)}
+.tpill{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:2px 7px;border-radius:10px;
+  background:rgba(45,212,191,.07);color:var(--teal);border:1px solid rgba(45,212,191,.18)}
+
+.receso{margin:7px 0 7px 18px;padding:8px 13px;
+  border:1px dashed rgba(251,191,36,.28);border-radius:8px;
+  background:rgba(251,191,36,.04);font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;color:var(--amber);flex:1}
+
+/* ─── ACTIVITY LOG ─── */
+#log-fab{
+  position:fixed;bottom:22px;right:18px;z-index:50;
+  background:var(--card);border:1px solid rgba(232,184,75,.3);
+  border-radius:30px;padding:8px 16px;cursor:pointer;
+  font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--gold);
+  display:flex;align-items:center;gap:7px;transition:border-color .2s;
+  box-shadow:0 4px 24px rgba(0,0,0,.4);
+}
+#log-fab:hover{border-color:rgba(232,184,75,.6)}
+#log-count{background:var(--gold);color:#080d1a;border-radius:10px;
+  padding:1px 6px;font-size:10px;font-weight:700}
+
+#log-drawer{
+  position:fixed;bottom:0;right:0;z-index:60;
+  width:min(360px,100vw);
+  background:rgba(8,13,26,0.98);border-top:1px solid rgba(232,184,75,.2);
+  border-left:1px solid rgba(232,184,75,.15);
+  border-radius:12px 0 0 0;
+  transform:translateY(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;max-height:70vh;
+}
+#log-drawer.open{transform:translateY(0)}
+.log-hdr{display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.log-hdr h3{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--gold);
+  letter-spacing:1px;text-transform:uppercase}
+.log-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;
+  padding:0 4px;line-height:1}
+.log-close:hover{color:var(--text)}
+#log-list{overflow-y:auto;flex:1;padding:8px 0}
+.log-item{padding:8px 16px;border-bottom:1px solid rgba(255,255,255,.04);
+  display:flex;gap:10px;align-items:flex-start}
+.log-av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;margin-top:1px}
+.log-text{flex:1}
+.log-action{font-size:11.5px;line-height:1.4}
+.log-action strong{font-weight:500}
+.log-time{font-size:9.5px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-top:2px}
+.log-empty{padding:2rem;text-align:center;font-size:11px;color:var(--muted);
+  font-family:'IBM Plex Mono',monospace}
+
+@media(max-width:500px){
+  .layout{grid-template-columns:52px 1fr;padding:0 .5rem}
+  .card-hdr{padding:8px 10px}
+  .task{padding:5px 10px}
+}
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<!-- LOGIN OVERLAY -->
+<div id="login-overlay">
+  <div class="login-box">
+    <h2>Roadmap <em>UTN</em></h2>
+    <p>¿Quién sos? (queda guardado en este dispositivo)</p>
+    <div class="member-btns" id="member-btns"></div>
+  </div>
+</div>
+
+<!-- USER BADGE -->
+<div id="user-badge" style="display:none" onclick="logout()">
+  <div class="av" id="badge-av"></div>
+  <span id="badge-name"></span>
+  <span style="color:var(--muted);font-size:10px">· cambiar</span>
+</div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-tag">UTN FRRe · 2026</div>
+  <h1>Agricultura de <em>Precisión</em><br>con GIS e IA</h1>
+  <p>26 sprints · 6 releases · 5 integrantes</p>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-labels"><span>Progreso general</span><span id="pct">0%</span></div>
+  <div class="prog-track"><div class="prog-fill" id="pfill" style="width:0%"></div></div>
+</div>
+<div class="stats">
+  <div><div class="stat-num" id="s-done">0</div><div class="stat-lbl">Tareas listas</div></div>
+  <div><div class="stat-num" id="s-total">0</div><div class="stat-lbl">Total</div></div>
+  <div><div class="stat-num" id="s-h">0 h</div><div class="stat-lbl">Horas hechas</div></div>
+  <div><div class="stat-num" id="s-st">0/7</div><div class="stat-lbl">Estaciones</div></div>
+</div>
+<div class="legend">
+  <span><span class="ldot" style="background:var(--green)"></span>Completado</span>
+  <span><span class="ldot" style="background:var(--gold)"></span>En curso</span>
+  <span><span class="ldot" style="background:var(--muted)"></span>Pendiente</span>
+</div>
+
+<div class="layout">
+  <div class="rail-col" id="rail-col">
+    <div class="train-wrap" id="train-wrap">
+      <div class="puff" style="width:9px;height:9px;top:-5px;left:11px;animation-delay:0s"></div>
+      <div class="puff" style="width:6px;height:6px;top:-3px;left:19px;animation-delay:.8s"></div>
+      <svg viewBox="0 0 56 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="2" width="7" height="12" rx="2" fill="#333"/>
+        <rect x="17" y="1" width="13" height="5" rx="2.5" fill="#222"/>
+        <rect x="10" y="12" width="36" height="22" rx="8" fill="#1e3566"/>
+        <rect x="10" y="24" width="36" height="10" rx="4" fill="#1a2d58"/>
+        <ellipse cx="28" cy="13" rx="5" ry="4" fill="#fffde0" opacity=".9"/>
+        <ellipse cx="28" cy="13" rx="2.5" ry="2" fill="white"/>
+        <rect x="8" y="33" width="40" height="34" rx="4" fill="#1e3566" stroke="#2a4a8f" stroke-width="1"/>
+        <rect x="12" y="38" width="14" height="10" rx="2" fill="#5bb8ff" opacity=".75"/>
+        <rect x="30" y="38" width="14" height="10" rx="2" fill="#5bb8ff" opacity=".75"/>
+        <rect x="8" y="62" width="40" height="3" rx="1" fill="#e8b84b" opacity=".6"/>
+        <rect x="8" y="32" width="40" height="2" rx="1" fill="#e8b84b" opacity=".4"/>
+        <rect x="4" y="65" width="48" height="8" rx="2" fill="#162444"/>
+        <circle cx="14" cy="82" r="9" fill="#111" stroke="#e8b84b" stroke-width="2"/>
+        <circle cx="14" cy="82" r="3.5" fill="#e8b84b"/>
+        <circle cx="42" cy="82" r="9" fill="#111" stroke="#e8b84b" stroke-width="2"/>
+        <circle cx="42" cy="82" r="3.5" fill="#e8b84b"/>
+        <circle cx="14" cy="100" r="7" fill="#111" stroke="#e8b84b" stroke-width="1.5"/>
+        <circle cx="14" cy="100" r="2.5" fill="#e8b84b"/>
+        <circle cx="42" cy="100" r="7" fill="#111" stroke="#e8b84b" stroke-width="1.5"/>
+        <circle cx="42" cy="100" r="2.5" fill="#e8b84b"/>
+        <rect x="11" y="79" width="34" height="2.5" rx="1.2" fill="#e8b84b" opacity=".7"/>
+        <rect x="11" y="97" width="34" height="2" rx="1" fill="#e8b84b" opacity=".5"/>
+        <text x="28" y="58" font-size="9" fill="#e8b84b" text-anchor="middle">★</text>
+      </svg>
+    </div>
+  </div>
+  <div class="cards-col" id="cards-col"></div>
+</div>
+
+<!-- ACTIVITY LOG FAB -->
+<div id="log-fab" onclick="toggleLog()">
+  <span>📋 Actividad</span>
+  <span id="log-count">0</span>
+</div>
+
+<!-- ACTIVITY LOG DRAWER -->
+<div id="log-drawer">
+  <div class="log-hdr">
+    <h3>📋 Historial de actividad</h3>
+    <button class="log-close" onclick="toggleLog()">×</button>
+  </div>
+  <div id="log-list">
+    <div class="log-empty">Aún no hay actividad registrada.</div>
+  </div>
+</div>
+
+<script>
+// ── TEAM ───────────────────────────────────────────────────────────────────
+const TEAM = [
+  {name:'Zaira',  role:'Product Owner',   color:'#a78bfa', bg:'rgba(167,139,250,.15)', initials:'ZA'},
+  {name:'Denise', role:'Scrum Master',    color:'#f87171', bg:'rgba(248,113,113,.15)', initials:'DE'},
+  {name:'Celeste',role:'Backend / Geo',   color:'#2dd4bf', bg:'rgba(45,212,191,.15)',  initials:'CE'},
+  {name:'Amílcar',role:'Backend / Testing',color:'#60a5fa',bg:'rgba(96,165,250,.15)', initials:'AM'},
+  {name:'Matías', role:'Frontend',        color:'#4ade80', bg:'rgba(74,222,128,.15)',  initials:'MA'},
+];
+
+// ── STATIONS ────────────────────────────────────────────────────────────────
+const STATIONS = [
+  {id:'R1',icon:'🏗️',name:'Infraestructura & Geoespacial',
+   sprints:'S1–S5',fechaHito:'29 jun 2026',horas:150,
+   hito:'NDVI calculado sobre imagen real',
+   teams:['Celeste','Amílcar','Matías','Denise','Zaira'],
+   tasks:[
+    {n:'Definición de Arquitectura',d:'APIs REST y diagramas OpenAPI/Swagger',h:'20 h',w:'Celeste, Matías, Amílcar'},
+    {n:'Diseño de BD (PostGIS)',d:'Modelo ER y schema GeoDjango',h:'20 h',w:'Matías, Amílcar'},
+    {n:'Configuración de Entorno',d:'Docker, Django, GeoDjango, Vue, Redis, Celery, S3',h:'30 h',w:'Denise, Celeste'},
+    {n:'Investigación Geoespacial pt.1',d:'Primeros experimentos con GDAL/Rasterio',h:'30 h',w:'Celeste, Amílcar'},
+    {n:'Investigación Geoespacial pt.2',d:'Validación técnica avanzada',h:'30 h',w:'Celeste, Amílcar'},
+    {n:'Validación de Índices (NDVI/SAVI)',d:'Prueba sobre imágenes de muestra',h:'20 h',w:'Celeste, Amílcar'},
+  ]},
+  {id:'RECESO',isReceso:true,label:'Receso de Invierno',dates:'20 jul – 31 jul 2026'},
+  {id:'R2',icon:'⚙️',name:'Backend Core',
+   sprints:'S6–S9',fechaHito:'10 ago 2026',horas:180,
+   hito:'API documentada y autenticación operativa',
+   teams:['Celeste','Amílcar','Denise'],
+   tasks:[
+    {n:'Modelos Django + GeoDjango',d:'CRUD con PolygonField y PostGIS',h:'35 h',w:'Celeste'},
+    {n:'Autenticación y Usuarios (JWT)',d:'Roles con simplejwt',h:'20 h',w:'Celeste, Amílcar'},
+    {n:'Upload GeoTIFF a S3',d:'Validación y almacenamiento con django-storages',h:'30 h',w:'Celeste'},
+    {n:'Celery + Redis',d:'Procesamiento asíncrono e integración geoespacial',h:'25 h',w:'Amílcar, Celeste'},
+    {n:'API REST (análisis/reportes)',d:'GeoJSON, documentación OpenAPI',h:'40 h',w:'Celeste, Amílcar'},
+    {n:'Testing Backend',d:'Unitarios e integración — cobertura mínima 60%',h:'30 h',w:'Amílcar'},
+  ]},
+  {id:'R3',icon:'🛰️',name:'Núcleo Geoespacial',
+   sprints:'S10–S14',fechaHito:'14 sep 2026',horas:200,
+   hito:'Motor geoespacial completo',
+   teams:['Celeste','Amílcar'],
+   tasks:[
+    {n:'Lectura de GeoTIFF',d:'Validación CRS y bandas',h:'25 h',w:'Celeste, Amílcar'},
+    {n:'Índices Multiespectrales',d:'NDVI, NDRE, SAVI, ExGreen — DJI Mavic 3',h:'35 h',w:'Celeste, Amílcar'},
+    {n:'Clasificación por Umbrales',d:'Malezas y zonas afectadas — cultivos NEA',h:'30 h',w:'Celeste, Amílcar'},
+    {n:'Vectorización Raster → Polígonos',d:'GDAL + GeoPandas con simplificación',h:'35 h',w:'Celeste, Amílcar'},
+    {n:'Detección de Árboles',d:'Patrón circular + NDVI — caso Chaco',h:'30 h',w:'Celeste, Amílcar'},
+    {n:'Persistencia en PostGIS',d:'Integración GeoDjango, export GeoJSON',h:'20 h',w:'Celeste, Amílcar'},
+    {n:'Testing Geoespacial',d:'Casos reales y sintéticos',h:'25 h',w:'Amílcar'},
+  ]},
+  {id:'R4',icon:'🗺️',name:'Frontend & Mapas',
+   sprints:'S10–S15',fechaHito:'21 sep 2026',horas:210,
+   hito:'Flujo end-to-end funcional',
+   teams:['Matías','Amílcar','Zaira','Celeste'],
+   tasks:[
+    {n:'Base Vue.js',d:'Router, store, tema — Composition API',h:'25 h',w:'Matías, Amílcar'},
+    {n:'Mapa Interactivo (Leaflet + GeoJSON)',d:'vue-leaflet integration',h:'40 h',w:'Matías'},
+    {n:'Formulario de Lote',d:'Datos agronómicos con validaciones',h:'20 h',w:'Matías, Amílcar'},
+    {n:'Upload GeoTIFF (UI)',d:'Progreso visual con Axios',h:'15 h',w:'Matías'},
+    {n:'Vista Diagnóstico',d:'Informes y cálculo de ahorro — UX',h:'35 h',w:'Matías, Zaira'},
+    {n:'Descarga PDF / Shapefile',d:'Exportaciones con jsPDF',h:'20 h',w:'Matías, Amílcar'},
+    {n:'Exportación Shapefile (backend)',d:'ZIP con .shp, .dbf, .prj — GeoPandas',h:'20 h',w:'Celeste, Amílcar'},
+    {n:'Integración Completa Frontend + Backend',d:'Polling / WebSocket — end-to-end',h:'35 h',w:'Matías, Celeste'},
+  ]},
+  {id:'R5',icon:'🤖',name:'IA & Diagnóstico',
+   sprints:'S13–S18',fechaHito:'12 oct 2026',horas:160,
+   hito:'Diagnóstico automático operativo',
+   teams:['Celeste','Amílcar','Zaira','Matías'],
+   tasks:[
+    {n:'Integración LLM (OpenAI/Anthropic)',d:'Prompt engineering para diagnóstico agronómico',h:'30 h',w:'Celeste, Amílcar'},
+    {n:'Contexto Agronómico',d:'Cultivos e índices — feedback de campo',h:'35 h',w:'Zaira, Celeste'},
+    {n:'Motor de Prescripción',d:'Dosis y reglas + LLM',h:'40 h',w:'Celeste, Amílcar'},
+    {n:'Análisis Espacial',d:'Distribución y correlaciones como input al LLM',h:'25 h',w:'Celeste, Amílcar'},
+    {n:'Validación en Campo',d:'Confirmación del usuario — flujo frontend',h:'15 h',w:'Zaira, Matías'},
+    {n:'Cálculo de Ahorro Económico',d:'Comparación económica e impacto',h:'15 h',w:'Amílcar, Matías'},
+  ]},
+  {id:'R6',icon:'🚀',name:'Testing & Despliegue',
+   sprints:'S19–S23',fechaHito:'16 nov 2026',horas:200,
+   hito:'MVP desplegado en producción',
+   teams:['Denise','Amílcar','Matías','Celeste'],
+   tasks:[
+    {n:'Testing Funcional End-to-End',d:'Casos reales completos',h:'40 h',w:'Denise, Amílcar'},
+    {n:'Testing de Carga',d:'GeoTIFFs grandes — performance',h:'25 h',w:'Amílcar'},
+    {n:'Corrección de Bugs y Ajustes UX',d:'Buffer obligatorio',h:'50 h',w:'Denise, Matías, Celeste'},
+    {n:'Despliegue Cloud',d:'Docker, HTTPS — AWS/GitHub Student',h:'30 h',w:'Celeste, Amílcar'},
+  ]},
+  {id:'R7',icon:'🏆',name:'Defensa Final',
+   sprints:'S24–S26',fechaHito:'07 dic 2026',horas:135,
+   hito:'Defensa aprobada',
+   teams:['Todo el equipo'],
+   tasks:[
+    {n:'Demo Piloto',d:'Datos reales con productor del NEA',h:'20 h',w:'Zaira, Denise'},
+    {n:'Video Demo y Repositorio',d:'README e instalación — GitHub público',h:'20 h',w:'Matías, Amílcar'},
+    {n:'Memoria Técnica',d:'Documentación final ~50 páginas',h:'60 h',w:'Denise, Zaira'},
+    {n:'Presentación y Defensa Final',d:'Demo y exposición ante la cátedra',h:'35 h',w:'Todo el equipo'},
+  ]},
+];
+
+// ── STATE: shared (tasks) + local (user, log) ──────────────────────────────
+// tasks: { [stationId_taskIndex]: {done:bool, who:string, when:number} }
+// log:   [ {user, task, station, when, action} ]
+let tasks = {};
+let actLog = [];
+let currentUser = null;
+
+const STORAGE_KEY = 'utn_collab_v1';
+const USER_KEY    = 'utn_user_v1';
+const LOG_KEY     = 'utn_log_v1';
+
+function loadState() {
+  try { tasks   = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) { tasks = {}; }
+  try { actLog  = JSON.parse(localStorage.getItem(LOG_KEY)     || '[]'); } catch(e) { actLog = []; }
+  try { currentUser = JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch(e) { currentUser = null; }
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  localStorage.setItem(LOG_KEY,     JSON.stringify(actLog));
+  localStorage.setItem(USER_KEY,    JSON.stringify(currentUser));
+}
+
+function getMember(name) { return TEAM.find(m=>m.name===name) || null; }
+
+// ── STARS ─────────────────────────────────────────────────────────────────
+(function(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<90;i++){
+    const d=document.createElement('div'); d.className='st';
+    const sz=.5+Math.random()*1.6;
+    d.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;--dl:${Math.random()*5}s;opacity:${.1+Math.random()*.45}`;
+    c.appendChild(d);
+  }
+})();
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────
+function buildLogin() {
+  const wrap = document.getElementById('member-btns');
+  wrap.innerHTML = '';
+  TEAM.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'member-btn';
+    btn.innerHTML = `
+      <div class="member-avatar" style="background:${m.bg};color:${m.color}">${m.initials}</div>
+      <div>
+        <div style="font-weight:500">${m.name}</div>
+        <span class="member-role">${m.role}</span>
+      </div>
+    `;
+    btn.onclick = () => loginAs(m.name);
+    wrap.appendChild(btn);
+  });
+}
+
+function loginAs(name) {
+  currentUser = name;
+  saveState();
+  document.getElementById('login-overlay').style.display = 'none';
+  showUserBadge();
+  render();
+}
+
+function logout() {
+  currentUser = null;
+  saveState();
+  document.getElementById('user-badge').style.display = 'none';
+  document.getElementById('login-overlay').style.display = 'flex';
+}
+
+function showUserBadge() {
+  if (!currentUser) return;
+  const m = getMember(currentUser);
+  if (!m) return;
+  const badge = document.getElementById('user-badge');
+  badge.style.display = 'flex';
+  document.getElementById('badge-av').textContent = m.initials;
+  document.getElementById('badge-av').style.background = m.bg;
+  document.getElementById('badge-av').style.color = m.color;
+  document.getElementById('badge-av').style.fontSize = '9px';
+  document.getElementById('badge-name').textContent = m.name;
+}
+
+// ── STATUS ─────────────────────────────────────────────────────────────────
+function stStatus(s) {
+  if (!s.tasks||!s.tasks.length) return 'pending';
+  const done = s.tasks.filter((_,i)=>tasks[s.id+'_'+i]?.done).length;
+  if (done===s.tasks.length) return 'done';
+  if (done>0) return 'active';
+  return 'pending';
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────────────
+function render() {
+  const col = document.getElementById('cards-col');
+  col.innerHTML = '';
+  STATIONS.forEach((s) => {
+    const row = document.createElement('div');
+    row.className = 'row'; row.id = 'row_'+s.id;
+
+    if (s.isReceso) {
+      const rec = document.createElement('div');
+      rec.className = 'receso'; rec.style.flex = '1';
+      rec.innerHTML = '⛺&nbsp;&nbsp;Receso de Invierno &nbsp;·&nbsp; ' + s.dates;
+      row.appendChild(rec);
+      col.appendChild(row);
+      return;
+    }
+
+    // node
+    const nw = document.createElement('div'); nw.className='node-wrap';
+    const nd = document.createElement('div'); nd.className='node-dot'; nd.id='nd_'+s.id;
+    nd.textContent = s.icon;
+    nw.appendChild(nd); row.appendChild(nw);
+
+    // card
+    const card = document.createElement('div');
+    card.className='card'; card.id='card_'+s.id;
+
+    const doneCount = s.tasks.filter((_,i)=>tasks[s.id+'_'+i]?.done).length;
+
+    // header
+    const hdr = document.createElement('div');
+    hdr.className = 'card-hdr';
+    hdr.innerHTML = `
+      <span class="card-icon">${s.icon}</span>
+      <span class="card-title">${s.name}<small>${s.sprints} &nbsp;·&nbsp; ${s.horas} h est.</small></span>
+      <span class="card-right">
+        <span class="badge b-date">${s.fechaHito}</span>
+        <span class="badge b-prog" id="bp_${s.id}">${doneCount}/${s.tasks.length}</span>
+      </span>
+      <span class="chevron" id="chv_${s.id}">›</span>
+    `;
+    card.appendChild(hdr);
+
+    // body
+    const body = document.createElement('div');
+    body.className='card-body'; body.id='body_'+s.id;
+    body.innerHTML = `<div class="hito-line">⬡ Hito: ${s.hito}</div>`;
+
+    const tl = document.createElement('div'); tl.className='task-list';
+    s.tasks.forEach((t,ti) => {
+      const key = s.id+'_'+ti;
+      const entry = tasks[key] || {};
+      const on = !!entry.done;
+      const doerMember = entry.who ? getMember(entry.who) : null;
+
+      const ti_el = document.createElement('div');
+      ti_el.className = 'task' + (currentUser ? '' : ' locked');
+      ti_el.id = 'task_'+key;
+
+      const whoTag = on && doerMember
+        ? `<span class="who-tag" style="background:${doerMember.bg};color:${doerMember.color}">${doerMember.initials}</span>`
+        : '';
+
+      ti_el.innerHTML = `
+        <div class="chk${on?' on':''}" id="chk_${key}">${on?'✓':''}</div>
+        <div class="task-info">
+          <div class="task-name${on?' done':''}" id="tn_${key}">${t.n}</div>
+          <div class="task-sub">${t.d} · ${t.w}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+          ${whoTag}
+          <div class="task-hrs">${t.h}</div>
+        </div>
+      `;
+
+      if (currentUser) {
+        ti_el.addEventListener('click', () => toggleTask(s, ti, t));
+      }
+      tl.appendChild(ti_el);
+    });
+    body.appendChild(tl);
+
+    if (s.teams.length) {
+      const tr = document.createElement('div'); tr.className='team-row';
+      s.teams.forEach(m => {
+        const p = document.createElement('span'); p.className='tpill'; p.textContent=m;
+        tr.appendChild(p);
+      });
+      body.appendChild(tr);
+    }
+    card.appendChild(body);
+
+    hdr.addEventListener('click', () => {
+      const open = body.classList.toggle('open');
+      document.getElementById('chv_'+s.id).classList.toggle('open', open);
+    });
+
+    row.appendChild(card);
+    col.appendChild(row);
+  });
+
+  updateAllNodes();
+  updateStats();
+  drawSleepers();
+  renderLog();
+}
+
+// ── TOGGLE TASK ────────────────────────────────────────────────────────────
+function toggleTask(s, ti, t) {
+  if (!currentUser) return;
+  const key = s.id+'_'+ti;
+  const prev = tasks[key]?.done || false;
+  const nowDone = !prev;
+
+  tasks[key] = {
+    done: nowDone,
+    who:  currentUser,
+    when: Date.now()
+  };
+
+  // log entry
+  actLog.unshift({
+    user:    currentUser,
+    task:    t.n,
+    station: s.name,
+    when:    Date.now(),
+    action:  nowDone ? 'completó' : 'desmarcó'
+  });
+  if (actLog.length > 50) actLog.pop();
+
+  saveState();
+
+  // update DOM
+  const entry = tasks[key];
+  const doerMember = getMember(currentUser);
+  const chk = document.getElementById('chk_'+key);
+  const tn  = document.getElementById('tn_'+key);
+  if (chk) { chk.className='chk'+(nowDone?' on':''); chk.textContent=nowDone?'✓':''; }
+  if (tn)  { tn.className='task-name'+(nowDone?' done':''); }
+
+  // refresh who-tag
+  const taskEl = document.getElementById('task_'+key);
+  if (taskEl) {
+    const hrsDiv = taskEl.querySelector('.task-hrs');
+    const container = hrsDiv?.parentElement;
+    if (container) {
+      const existingTag = container.querySelector('.who-tag');
+      if (existingTag) existingTag.remove();
+      if (nowDone && doerMember) {
+        const tag = document.createElement('span');
+        tag.className='who-tag';
+        tag.style.background=doerMember.bg;
+        tag.style.color=doerMember.color;
+        tag.textContent=doerMember.initials;
+        container.insertBefore(tag, hrsDiv);
+      }
+    }
+  }
+
+  const dc = s.tasks.filter((_,i)=>tasks[s.id+'_'+i]?.done).length;
+  const bp = document.getElementById('bp_'+s.id);
+  if (bp) bp.textContent = dc+'/'+s.tasks.length;
+
+  updateAllNodes();
+  updateStats();
+  renderLog();
+}
+
+// ── NODE STYLES ────────────────────────────────────────────────────────────
+function updateAllNodes() {
+  STATIONS.forEach(s => {
+    if (s.isReceso) return;
+    const st = stStatus(s);
+    const nd = document.getElementById('nd_'+s.id);
+    const cd = document.getElementById('card_'+s.id);
+    if (!nd) return;
+    nd.className = 'node-dot '+st;
+    cd.className = 'card '+st;
+  });
+  positionTrain();
+}
+
+// ── STATS ──────────────────────────────────────────────────────────────────
+function updateStats() {
+  let total=0,done=0,hDone=0,stDone=0;
+  STATIONS.forEach(s => {
+    if (s.isReceso||!s.tasks) return;
+    s.tasks.forEach((t,i) => {
+      total++;
+      if (tasks[s.id+'_'+i]?.done) { done++; hDone+=parseInt(t.h)||0; }
+    });
+    if (stStatus(s)==='done') stDone++;
+  });
+  const pct = total?Math.round(done/total*100):0;
+  document.getElementById('pct').textContent = pct+'%';
+  document.getElementById('pfill').style.width = pct+'%';
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-h').textContent = hDone+' h';
+  document.getElementById('s-st').textContent = stDone+'/7';
+}
+
+// ── TRAIN ──────────────────────────────────────────────────────────────────
+function positionTrain() {
+  let targetId = null;
+  for (const s of STATIONS) {
+    if (s.isReceso) continue;
+    if (stStatus(s)!=='done') { targetId=s.id; break; }
+  }
+  if (!targetId) targetId = STATIONS[STATIONS.length-1].id;
+  const row = document.getElementById('row_'+targetId);
+  const wrap = document.getElementById('train-wrap');
+  if (!row||!wrap) return;
+  wrap.style.marginTop = Math.max(0, row.offsetTop-38)+'px';
+}
+
+// ── SLEEPERS ───────────────────────────────────────────────────────────────
+function drawSleepers() {
+  const rc = document.getElementById('rail-col');
+  rc.querySelectorAll('.sleeper').forEach(e=>e.remove());
+  const h = rc.offsetHeight || 900;
+  for (let y=20; y<h; y+=20) {
+    const s=document.createElement('div'); s.className='sleeper'; s.style.top=y+'px';
+    rc.appendChild(s);
+  }
+}
+
+// ── ACTIVITY LOG ───────────────────────────────────────────────────────────
+function toggleLog() {
+  document.getElementById('log-drawer').classList.toggle('open');
+}
+
+function timeAgo(ts) {
+  const diff = Date.now() - ts;
+  const m = Math.floor(diff/60000);
+  if (m < 1)  return 'ahora mismo';
+  if (m < 60) return `hace ${m} min`;
+  const h = Math.floor(m/60);
+  if (h < 24) return `hace ${h} h`;
+  return `hace ${Math.floor(h/24)} días`;
+}
+
+function renderLog() {
+  const list = document.getElementById('log-list');
+  const count = document.getElementById('log-count');
+  count.textContent = actLog.length;
+
+  if (!actLog.length) {
+    list.innerHTML = '<div class="log-empty">Aún no hay actividad registrada.</div>';
+    return;
+  }
+  list.innerHTML = '';
+  actLog.forEach(e => {
+    const m = getMember(e.user) || {color:'#aaa',bg:'rgba(170,170,170,.15)',initials:'??'};
+    const item = document.createElement('div');
+    item.className = 'log-item';
+    item.innerHTML = `
+      <div class="log-av" style="background:${m.bg};color:${m.color}">${m.initials}</div>
+      <div class="log-text">
+        <div class="log-action"><strong>${e.user}</strong> ${e.action} <em style="color:var(--text)">"${e.task}"</em></div>
+        <div class="log-time">${e.station} &nbsp;·&nbsp; ${timeAgo(e.when)}</div>
+      </div>
+    `;
+    list.appendChild(item);
+  });
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+loadState();
+buildLogin();
+
+if (currentUser) {
+  document.getElementById('login-overlay').style.display = 'none';
+  showUserBadge();
+  render();
+} else {
+  // render skeleton in bg so layout is ready
+  render();
+}
+
+window.addEventListener('scroll', positionTrain);
+window.addEventListener('resize', ()=>{ drawSleepers(); positionTrain(); });
+setTimeout(positionTrain, 250);
+</script>
+</body>
+</html>
