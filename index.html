@@ -172,7 +172,8 @@ body{font-family:'DM Sans',sans-serif;background:var(--sky);color:var(--text);mi
 .sleeper{position:absolute;height:3px;width:22px;left:16px;background:#5c3d1e;border-radius:1px}
 
 /* TRAIN */
-.train-wrap{position:sticky;top:68px;width:56px;z-index:10;pointer-events:none}
+.train-wrap{position:absolute;top:0;width:56px;z-index:10;pointer-events:none;
+  transition:top 1s cubic-bezier(.4,0,.2,1);}
 .train-wrap svg{width:54px;height:auto;display:block;margin:0 auto;
   filter:drop-shadow(0 2px 10px rgba(232,184,75,.35))}
 .puff{position:absolute;border-radius:50%;background:rgba(180,200,215,.2);
@@ -995,7 +996,7 @@ function positionTrain(){
   const row=document.getElementById('row_'+targetId);
   const wrap=document.getElementById('train-wrap');
   if(!row||!wrap) return;
-  wrap.style.marginTop=Math.max(0,row.offsetTop-38)+'px';
+  wrap.style.top=Math.max(0,row.offsetTop-38)+'px';
 }
 
 // ═══════════════════════════════════════════════════════
@@ -1098,7 +1099,6 @@ if(currentUser){
 }
 render();
 
-window.addEventListener('scroll', positionTrain);
 window.addEventListener('resize',()=>{ drawSleepers(); positionTrain(); });
 setTimeout(positionTrain, 300);
 </script>
